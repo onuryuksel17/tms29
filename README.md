@@ -1,0 +1,110 @@
+# tms29
+
+[![tests](https://github.com/onuryuksel17/tms29/actions/workflows/tests.yml/badge.svg)](https://github.com/onuryuksel17/tms29/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/tms29.svg)](https://pypi.org/project/tms29/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/onuryuksel17/tms29/blob/main/LICENSE)
+
+Türk lirası cinsinden finansal serileri (hasılat, kâr, bilanço kalemleri…) TMS 29 mantığıyla **seçilen raporlama döneminin satın alma gücüne** çeken küçük, açık kaynak bir Python paketi. pandas `Series` ve `DataFrame` ile çalışır.
+
+*English summary below.*
+
+## Kurulum
+
+```bash
+pip install tms29
+```
+
+Python 3.10+ ve pandas 2.0+ gerekir.
+
+## Kısa örnek
+
+```python
+import pandas as pd
+import tms29
+
+# Aylık TÜFE (2003=100). TÜİK verisi; TCMB EVDS'de seri kodu TP.FG.J0.
+tufe = pd.Series({"2022-12": 1128.45, "2023-12": 1859.38, "2024-12": 2684.55})
+
+# Nominal yıllık hasılat (milyon TL)
+hasilat = pd.Series({"2022-12": 1_000.0, "2023-12": 1_500.0, "2024-12": 2_000.0})
+
+tms29.adjust(hasilat, tufe).round(2)           # hedef: en son dönem (2024-12)
+# 2022-12    2378.97
+# 2023-12    2165.68
+# 2024-12    2000.00
+
+tms29.adjust(hasilat, tufe, target="2023-12")  # 2023 sonu alım gücüyle
+tms29.factors(tufe, hasilat.index)             # yalnızca düzeltme katsayıları
+```
+
+Nominal olarak her yıl büyüyen hasılatın, 2024 sonu TL'siyle aslında her yıl küçüldüğü görülüyor.
+
+Dönem etiketleri esnektir:
+
+| Etiket | Kullanılan TÜFE ayı |
+|---|---|
+| `"2024-06"`, `pd.Period("2024-06")` | 2024-06 |
+| `"2024-06-30"`, `pd.Timestamp(...)`, `DatetimeIndex` | 2024-06 |
+| `"2024Q2"`, `pd.Period("2024Q2")` | 2024-06 (çeyreğin son ayı) |
+| `"2024"` | 2024-12 (yılın son ayı) |
+
+Mali tablo düzeninde (her sütun bir dönem) `axis=1` kullanın:
+
+```python
+bilanco = pd.DataFrame({"2023": [800.0], "2024Q4": [950.0]}, index=["ozkaynaklar"])
+tms29.adjust(bilanco, tufe, axis=1)
+```
+
+Herhangi bir ay için TÜFE eksikse, hangi ayın eksik olduğunu söyleyen bir `ValueError` alırsınız; sessizce yanlış sonuç üretilmez.
+
+## TMS 29 mantığı
+
+**TMS 29 Yüksek Enflasyonlu Ekonomilerde Finansal Raporlama** (IAS 29'un Türkiye karşılığı), fonksiyonel para birimi yüksek enflasyonlu olan şirketlerin finansal tablolarını raporlama dönemi sonundaki **ölçüm biriminin cari değeriyle** sunmasını ister. Kamu Gözetimi Kurumu'nun (KGK) Kasım 2023 duyurusuyla Türkiye'de 31 Aralık 2023 ve sonrasında sona eren dönemlerden itibaren uygulanmaktadır; kullanılacak endeks TÜİK'in TÜFE'sidir.
+
+Temel formül:
+
+```
+düzeltilmiş tutar = nominal tutar × (hedef dönem TÜFE / ilgili dönem TÜFE)
+```
+
+Örnek: Aralık 2022'deki 100 TL, Aralık 2023 alım gücüyle 100 × 1859,38 / 1128,45 = **164,77 TL**'dir. Bu katsayı (1,6477), TÜİK'in açıkladığı %64,77'lik 2023 yıllık enflasyonunun ta kendisidir; testler bu eşitliği gerçek veriyle doğrular.
+
+Standartta kalemler farklı ele alınır. Bu paket yalnızca **mekanik düzeltmeyi** yapar; hangi kaleme hangi tarihin uygulanacağına siz karar verirsiniz:
+
+- **Parasal kalemler** (nakit, alacaklar, borçlar) raporlama tarihinde zaten cari alım gücündedir: düzeltilmez.
+- **Parasal olmayan kalemler** (stoklar, maddi duran varlıklar, sermaye ve diğer özkaynak kalemleri) edinim veya katkı tarihlerinden itibaren düzeltilir.
+- **Gelir tablosu kalemleri** işlemin gerçekleştiği tarihten itibaren düzeltilir. Uygulamada çoğunlukla aylık tutarlar kendi aylarının TÜFE'siyle düzeltilir.
+- **Net parasal pozisyon kazancı/kaybı** ayrıca hesaplanır; bu paket (henüz) hesaplamaz.
+
+### Dikkat: çift düzeltme
+
+BIST şirketlerinin 2023 yıl sonundan itibaren yayımladığı tablolar **zaten TMS 29'a göre düzeltilmiştir**. Bu tutarları kendi dönemlerinin TÜFE'siyle yeniden düzeltmek enflasyonu iki kez saymak olur. Doğru kullanım:
+
+- **Nominal seriler** (ör. 2023 öncesi tablolar, nominal veri setleri) için: `period` = tutarın ait olduğu dönem.
+- **Önceki bir raporun düzeltilmiş tutarlarını** yeni rapor tarihine taşımak için: `period` = o raporun tarihi. Örneğin 2024 raporundaki tutarlar 2024-12 alım gücündedir; 2025-12'ye taşımak için `tms29.adjust(seri_2024_raporu, tufe, target="2025-12")` kullanırken seri `"2024-12"` etiketli olmalıdır.
+
+> Bu paket analiz amaçlıdır; denetim, vergi veya resmi finansal raporlama için tek başına yeterli değildir ve muhasebe danışmanlığı yerine geçmez.
+
+### TÜFE verisi
+
+Testlerde kullanılan gerçek TÜFE (2003=100) serisi [`tests/data/tufe_2003.csv`](https://github.com/onuryuksel17/tms29/blob/main/tests/data/tufe_2003.csv) dosyasındadır (Aralık 2021 – Ocak 2026). Daha uzun seriyi [TCMB EVDS](https://evds2.tcmb.gov.tr/)'den `TP.FG.J0` koduyla indirebilirsiniz. Bir EVDS yardımcı fonksiyonu yol haritasında (katkıya açık).
+
+## Katkı
+
+Katkılarınızı bekliyoruz. Finans uzmanı olmanız gerekmiyor. [CONTRIBUTING.md](https://github.com/onuryuksel17/tms29/blob/main/CONTRIBUTING.md) dosyasına ve [`good first issue`](https://github.com/onuryuksel17/tms29/labels/good%20first%20issue) etiketli konulara bakın.
+
+---
+
+## English summary
+
+`tms29` restates Turkish lira amounts in the purchasing power of a chosen reporting period, following the logic of TMS 29 / IAS 29 (*Financial Reporting in Hyperinflationary Economies*):
+
+```
+restated = nominal × CPI[target] / CPI[period]
+```
+
+`tms29.adjust(data, cpi, target=None, axis=0)` takes a pandas Series or DataFrame and a monthly CPI Series (TÜFE 2003=100), and returns restated values. `target` defaults to the latest period in the data. Month, date, quarter (`"2024Q2"`) and year (`"2024"`) labels are supported; quarters and years use their last month. `tms29.factors(...)` returns only the coefficients. It is a mechanical restatement tool for analysis, not a full IAS 29 compliance engine. Note that Turkish listed companies have reported IAS 29-restated figures since FY2023, so don't restate those twice. Contributions are welcome; see [CONTRIBUTING.md](https://github.com/onuryuksel17/tms29/blob/main/CONTRIBUTING.md).
+
+## Lisans
+
+[MIT](https://github.com/onuryuksel17/tms29/blob/main/LICENSE)
