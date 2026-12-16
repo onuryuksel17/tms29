@@ -21,7 +21,7 @@ PeriodLike = str | pd.Period | pd.Timestamp | _dt.date | np.datetime64
 Frame = TypeVar("Frame", pd.Series, pd.DataFrame)
 Axis = Literal[0, 1, "index", "columns"]
 
-__all__ = ["adjust", "factors"]
+__all__ = ["adjust", "chain", "factors"]
 
 
 def _to_month(label: Any) -> pd.Period:
@@ -59,6 +59,39 @@ def _monthly_cpi(cpi: pd.Series) -> pd.Series:
         bad = [str(p) for p in values.index[values <= 0]]
         raise ValueError(f"cpi must be positive; check: {', '.join(bad)}")
     return values
+
+
+def chain(old: pd.Series, new: pd.Series, *, overlap: PeriodLike, rtol: float = 0.001) -> pd.Series:
+    """Join monthly levels of the same index across a change of base.
+
+    Keep the old scale through the explicit overlap month. Apply the new
+    series' growth thereafter. Every shared month must match after rescaling
+    within a relative tolerance (default 0.1%). The output has a monthly
+    PeriodIndex. Never provide percentage changes or different baskets.
+    """
+    if not np.isfinite(rtol) or rtol < 0:
+        raise ValueError("rtol must be finite and non-negative")
+    left, right = _monthly_cpi(old), _monthly_cpi(new)
+    for series in (left, right):
+        if series.index.hasnans or not np.isfinite(series.to_numpy()).all():
+            raise ValueError("expected valid months and finite index levels")
+    anchor = _to_month(overlap)
+    if anchor not in left.index or anchor not in right.index:
+        raise ValueError(f"overlap month {anchor} must exist in both series")
+    scaled = right * (left.loc[anchor] / right.loc[anchor])
+    if not np.isfinite(scaled.to_numpy()).all() or (scaled <= 0).any():
+        raise ValueError("rescaled index must be positive and finite")
+    common = left.index.intersection(right.index)
+    matches = np.isclose(scaled.loc[common], left.loc[common], rtol=rtol, atol=0)
+    if not matches.all():
+        raise ValueError(f"index levels disagree after rescaling at {common[~matches][0]}")
+    if left.index.max() > right.index.max():
+        raise ValueError("new series ends before the old series")
+    linked = pd.concat([left[left.index <= anchor], scaled[scaled.index > anchor]]).sort_index()
+    gaps = pd.period_range(linked.index[0], linked.index[-1], freq="M").difference(linked.index)
+    if len(gaps):
+        raise ValueError(f"gap in linked monthly series at {gaps[0]}")
+    return linked.rename(old.name)
 
 
 def factors(
