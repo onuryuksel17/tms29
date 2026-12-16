@@ -8,6 +8,10 @@ Türk lirası cinsinden finansal serileri (hasılat, kâr, bilanço kalemleri…
 
 *English summary below.*
 
+**[ASELSAN örneğini açın](docs/examples/aselsan.ipynb)** · 2021–2022 hasılatı nominal olarak %75,19 arttı.
+Yıl sonu TÜFE değerleriyle aynı satın alma gücüne taşındığında artış yaklaşık %6,65 oldu.
+Defterde KAP kaynağını, grafiği ve çift düzeltme kontrolünü bulabilirsiniz.
+
 ## Kurulum
 
 ```bash
