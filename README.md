@@ -16,6 +16,26 @@ pip install tms29
 
 Python 3.10+ ve pandas 2.0+ gerekir.
 
+## TCMB’den aylık TÜFE alma
+
+Bu geliştirme dalında `fetch_tufe`, [EVDS3](https://evds3.tcmb.gov.tr/sorular) üzerinden
+2025=100 bazlı genel endeksi (`TP.TUKFIY2025.GENEL`) alır. Kendi API anahtarınızı
+`EVDS_API_KEY` ortam değişkenine tanımlayın. Deftere veya GitHub’a anahtar yazmayın.
+
+```python
+import pandas as pd
+import tms29
+
+tufe = tms29.fetch_tufe("2026-01", "2026-02")
+print(tms29.adjust(pd.Series({"2026-01": 100.0}), tufe, target="2026-02").round(2))
+```
+
+Başlangıç ve bitiş ayları dahildir. Bitiş belirtilmezse son yayımlanan ay kullanılır.
+Belirtilen aralıkta eksik ay varsa hesap durur. Başka bir bazdaki düzeylerle doğrudan birleştirmeyin.
+Yerel endeksle çalışan `adjust` ve `factors` için anahtar gerekmez.
+[TCMB Python kılavuzu](https://evds3.tcmb.gov.tr/igmevdsms-dis/documents/showDocument?docId=4)
+anahtarın HTTP başlığında gönderilmesini tarif ediyor.
+
 ## Kısa örnek
 
 ```python
