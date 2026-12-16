@@ -158,7 +158,7 @@ Testlerde kullanılan gerçek TÜFE (2003=100) serisi [`tests/data/tufe_2003.csv
 
 ## Katkı
 
-Katkılarınızı bekliyoruz. Finans uzmanı olmanız gerekmiyor. [CONTRIBUTING.md](https://github.com/onuryuksel17/tms29/blob/main/CONTRIBUTING.md) dosyasına ve [`good first issue`](https://github.com/onuryuksel17/tms29/labels/good%20first%20issue) etiketli konulara bakın.
+Katkılarınızı bekliyoruz. Finans uzmanı olmanız gerekmiyor. [CONTRIBUTING.md](https://github.com/onuryuksel17/tms29/blob/main/CONTRIBUTING.md) dosyasına ve [`good first issue`](https://github.com/onuryuksel17/tms29/labels/good%20first%20issue) etiketli konulara bakın. Borsa İstanbul verisiyle çalışıyorsanız ana projemiz [bistpanel](https://github.com/onuryuksel17/bistpanel)'de de [başlangıç görevleri](https://github.com/onuryuksel17/bistpanel/labels/good%20first%20issue) var.
 
 ---
 
