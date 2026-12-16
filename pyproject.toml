@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tms29"
-version = "0.2.0"
+version = "0.3.0"
 description = "TMS 29 / IAS 29 inflation restatement of Turkish lira series with pandas"
 readme = "README.md"
 license = "MIT"

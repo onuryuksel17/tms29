@@ -81,7 +81,7 @@ Bu temsili örnekte 2023 endeksini kullanmak 188,98 sonucunu verir.
 
 [TÜİK 2025=100 duyurusu](https://www.tuik.gov.tr/media/announcements/TUFE_Duyuru30102025.pdf)
 geçmiş serilerin de yeni bazda sunulacağını belirtiyor. Önce tek resmî serinin yeterli olup olmadığına bakın.
-Elinizde eski bazda dondurulmuş bir arşiv varsa geliştirme dalındaki `chain` ile aynı endeksin
+Elinizde eski bazda dondurulmuş bir arşiv varsa 0.3.0 ile gelen `chain` ile aynı endeksin
 yeni düzeylerini ortak bir aydan itibaren eski ölçeğe taşıyabilirsiniz.
 
 ```python
