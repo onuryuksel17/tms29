@@ -77,6 +77,31 @@ Bu temsili örnekte 2023 endeksini kullanmak 188,98 sonucunu verir.
 `measured_at` bütün tablo için geçerlidir ve `target` gerektirir. Farklı raporlardan gelen tutarları
 ölçüm tarihine göre ayrı işleyin. Nominal serilerde bu seçeneği boş bırakın.
 
+## TÜFE baz yılı değişince seriler nasıl birleştirilir?
+
+[TÜİK 2025=100 duyurusu](https://www.tuik.gov.tr/media/announcements/TUFE_Duyuru30102025.pdf)
+geçmiş serilerin de yeni bazda sunulacağını belirtiyor. Önce tek resmî serinin yeterli olup olmadığına bakın.
+Elinizde eski bazda dondurulmuş bir arşiv varsa geliştirme dalındaki `chain` ile aynı endeksin
+yeni düzeylerini ortak bir aydan itibaren eski ölçeğe taşıyabilirsiniz.
+
+```python
+import pandas as pd
+import tms29
+
+# TCMB EVDS, TP.FG.J0 ve TP.TUKFIY2025.GENEL
+eski = pd.Series({"2025-11": 3482.96, "2025-12": 3513.87})
+yeni = pd.Series({"2025-11": 109.415936, "2025-12": 110.386963, "2026-01": 115.73, "2026-02": 119.16})
+seri = tms29.chain(eski, yeni, overlap="2025-12")
+print(seri.pct_change().mul(100).round(2))
+```
+
+Ortak ay dahil eski düzeyler korunur. Sonraki her yeni düzey, ortak aydaki eski / yeni endeks
+oranıyla çarpılır. [Ocak 2026](https://veriportali.tuik.gov.tr/tr/press/58293) ve
+[Şubat 2026](https://veriportali.tuik.gov.tr/tr/press/58287) aylık artışları %4,84 ve %2,96 çıkar.
+Bu işlem kullanıcı arşivini sürdürür. Sonuç resmî seri olarak yayımlanmamalıdır.
+Yüzde değişim girmeyin. Endeks kapsamlarının eşleştiğini kontrol edin. Tüm ortak aylardaki
+göreli fark için varsayılan sınır %0,1’dir. Tek ortak ayda bağımsız tutarlılık kontrolü yapılamaz.
+
 ## TMS 29 mantığı
 
 **TMS 29 Yüksek Enflasyonlu Ekonomilerde Finansal Raporlama** (IAS 29'un Türkiye karşılığı), fonksiyonel para birimi yüksek enflasyonlu olan şirketlerin finansal tablolarını raporlama dönemi sonundaki **ölçüm biriminin cari değeriyle** sunmasını ister. Kamu Gözetimi Kurumu'nun (KGK) Kasım 2023 duyurusuyla Türkiye'de 31 Aralık 2023 ve sonrasında sona eren dönemlerden itibaren uygulanmaktadır; kullanılacak endeks TÜİK'in TÜFE'sidir.
