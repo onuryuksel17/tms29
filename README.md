@@ -57,6 +57,26 @@ tms29.adjust(bilanco, tufe, axis=1)
 
 Herhangi bir ay için TÜFE eksikse, hangi ayın eksik olduğunu söyleyen bir `ValueError` alırsınız; sessizce yanlış sonuç üretilmez.
 
+## 2023 hasılatı neden 2024 endeksiyle düzeltilir?
+
+2024 yıl sonu raporundaki 2023 karşılaştırması zaten Aralık 2024 satın alma gücüyle sunulmuşsa
+iki sütunu da aynı aydan taşıyın. Kaynak koddan kurulumda `measured_at` ile dönem etiketleri korunur.
+
+```python
+import pandas as pd
+import tms29
+
+tufe = pd.Series({"2024-12": 2684.55, "2025-12": 3513.87})
+rapor = pd.DataFrame({"2023": [100.0], "2024": [150.0]}, index=["Hasılat"])
+sonuc = tms29.adjust(rapor, tufe, measured_at="2024-12", target="2025-12", axis=1)
+print(sonuc.round(2))
+assert round(sonuc.loc["Hasılat", "2023"], 2) == 130.89
+```
+
+Bu temsili örnekte 2023 endeksini kullanmak 188,98 sonucunu verir.
+`measured_at` bütün tablo için geçerlidir ve `target` gerektirir. Farklı raporlardan gelen tutarları
+ölçüm tarihine göre ayrı işleyin. Nominal serilerde bu seçeneği boş bırakın.
+
 ## TMS 29 mantığı
 
 **TMS 29 Yüksek Enflasyonlu Ekonomilerde Finansal Raporlama** (IAS 29'un Türkiye karşılığı), fonksiyonel para birimi yüksek enflasyonlu olan şirketlerin finansal tablolarını raporlama dönemi sonundaki **ölçüm biriminin cari değeriyle** sunmasını ister. Kamu Gözetimi Kurumu'nun (KGK) Kasım 2023 duyurusuyla Türkiye'de 31 Aralık 2023 ve sonrasında sona eren dönemlerden itibaren uygulanmaktadır; kullanılacak endeks TÜİK'in TÜFE'sidir.
@@ -81,7 +101,7 @@ Standartta kalemler farklı ele alınır. Bu paket yalnızca **mekanik düzeltme
 BIST şirketlerinin 2023 yıl sonundan itibaren yayımladığı tablolar **zaten TMS 29'a göre düzeltilmiştir**. Bu tutarları kendi dönemlerinin TÜFE'siyle yeniden düzeltmek enflasyonu iki kez saymak olur. Doğru kullanım:
 
 - **Nominal seriler** (ör. 2023 öncesi tablolar, nominal veri setleri) için: `period` = tutarın ait olduğu dönem.
-- **Önceki bir raporun düzeltilmiş tutarlarını** yeni rapor tarihine taşımak için: `period` = o raporun tarihi. Örneğin 2024 raporundaki tutarlar 2024-12 alım gücündedir; 2025-12'ye taşımak için `tms29.adjust(seri_2024_raporu, tufe, target="2025-12")` kullanırken seri `"2024-12"` etiketli olmalıdır.
+- **Önceki bir raporun düzeltilmiş tutarlarını** taşırken kaynak satın alma gücü ayını `measured_at` ile belirtin.
 
 > Bu paket analiz amaçlıdır; denetim, vergi veya resmi finansal raporlama için tek başına yeterli değildir ve muhasebe danışmanlığı yerine geçmez.
 
@@ -96,6 +116,10 @@ Katkılarınızı bekliyoruz. Finans uzmanı olmanız gerekmiyor. [CONTRIBUTING.
 ---
 
 ## English summary
+
+For comparatives already stated in a single report's purchasing power, use
+`tms29.adjust(data, cpi, measured_at="2024-12", target="2025-12")` to preserve the original labels.
+The same keyword works with `tms29.factors`. Omit it for nominal observations.
 
 `tms29` restates Turkish lira amounts in the purchasing power of a chosen reporting period, following the logic of TMS 29 / IAS 29 (*Financial Reporting in Hyperinflationary Economies*):
 

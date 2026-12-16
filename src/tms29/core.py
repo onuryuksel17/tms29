@@ -61,7 +61,13 @@ def _monthly_cpi(cpi: pd.Series) -> pd.Series:
     return values
 
 
-def factors(cpi: pd.Series, periods: Iterable[Any], target: PeriodLike | None = None) -> pd.Series:
+def factors(
+    cpi: pd.Series,
+    periods: Iterable[Any],
+    target: PeriodLike | None = None,
+    *,
+    measured_at: PeriodLike | None = None,
+) -> pd.Series:
     """Restatement coefficients ``cpi[target] / cpi[period]`` for each period.
 
     Parameters
@@ -73,7 +79,10 @@ def factors(cpi: pd.Series, periods: Iterable[Any], target: PeriodLike | None = 
         Period labels to compute coefficients for.
     target
         Reporting period whose purchasing power is used. Defaults to the
-        latest of ``periods``.
+        latest of ``periods``. Required when specifying ``measured_at``.
+    measured_at
+        Common purchasing-power date of an already restated report.
+        Original labels are preserved and need not appear in the CPI series.
 
     Returns
     -------
@@ -81,11 +90,16 @@ def factors(cpi: pd.Series, periods: Iterable[Any], target: PeriodLike | None = 
         One coefficient per entry of ``periods``, indexed by the original labels.
     """
     labels = pd.Index(list(periods) if not isinstance(periods, pd.Index) else periods)
+    if measured_at is not None and target is None:
+        raise ValueError("specify target when using measured_at")
     index = _monthly_cpi(cpi)
     if len(labels) == 0:
         return pd.Series([], index=labels, dtype=float)
 
-    months = _to_months(labels)
+    if measured_at is None:
+        months = _to_months(labels)
+    else:
+        months = pd.PeriodIndex([_to_month(measured_at)], freq="M").repeat(len(labels))
     target_month = months.max() if target is None else _to_month(target)
 
     wanted = months.append(pd.PeriodIndex([target_month], freq="M"))
@@ -97,13 +111,20 @@ def factors(cpi: pd.Series, periods: Iterable[Any], target: PeriodLike | None = 
     return pd.Series(coefficients, index=labels, dtype=float, name="factor")
 
 
-def adjust(data: Frame, cpi: pd.Series, target: PeriodLike | None = None, *, axis: Axis = 0) -> Frame:
+def adjust(
+    data: Frame,
+    cpi: pd.Series,
+    target: PeriodLike | None = None,
+    *,
+    axis: Axis = 0,
+    measured_at: PeriodLike | None = None,
+) -> Frame:
     """Restate a TL Series or DataFrame in the purchasing power of ``target``.
 
     Parameters
     ----------
     data
-        Nominal amounts. Periods are read from the index (``axis=0``) or,
+        Amounts. Periods are read from the index (``axis=0``) or,
         for a DataFrame laid out like a financial statement with one column
         per period, from the columns (``axis=1``).
     cpi
@@ -112,6 +133,9 @@ def adjust(data: Frame, cpi: pd.Series, target: PeriodLike | None = None, *, axi
         Reporting period to restate to. Defaults to the latest period in ``data``.
     axis
         Where the periods are: 0 / "index" or 1 / "columns" (DataFrame only).
+    measured_at
+        Use one common source month for all values already expressed in that
+        month's purchasing power. Requires an explicit target. Omit for nominal data.
 
     Returns
     -------
@@ -132,10 +156,10 @@ def adjust(data: Frame, cpi: pd.Series, target: PeriodLike | None = None, *, axi
     if isinstance(data, pd.Series):
         if on_columns:
             raise ValueError("a Series has no columns; use axis=0")
-        coefficients = factors(cpi, data.index, target).to_numpy()
+        coefficients = factors(cpi, data.index, target, measured_at=measured_at).to_numpy()
         return data.astype(float) * coefficients
     if isinstance(data, pd.DataFrame):
         labels = data.columns if on_columns else data.index
-        coefficients = factors(cpi, labels, target).to_numpy()
+        coefficients = factors(cpi, labels, target, measured_at=measured_at).to_numpy()
         return data.astype(float).mul(coefficients, axis="columns" if on_columns else "index")
     raise TypeError(f"data must be a pandas Series or DataFrame, got {type(data).__name__}")
