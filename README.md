@@ -8,6 +8,10 @@ Türk lirası cinsinden finansal serileri (hasılat, kâr, bilanço kalemleri…
 
 *English summary below.*
 
+**[ASELSAN örneğini açın](https://github.com/onuryuksel17/tms29/blob/main/docs/examples/aselsan.ipynb)** · 2021–2022 hasılatı nominal olarak %75,19 arttı.
+Yıl sonu TÜFE değerleriyle aynı satın alma gücüne taşındığında artış yaklaşık %6,65 oldu.
+Defterde KAP kaynağını, grafiği ve çift düzeltme kontrolünü bulabilirsiniz.
+
 ## Kurulum
 
 ```bash
@@ -121,6 +125,24 @@ oranıyla çarpılır. [Ocak 2026](https://veriportali.tuik.gov.tr/tr/press/5829
 Bu işlem kullanıcı arşivini sürdürür. Sonuç resmî seri olarak yayımlanmamalıdır.
 Yüzde değişim girmeyin. Endeks kapsamlarının eşleştiğini kontrol edin. Tüm ortak aylardaki
 göreli fark için varsayılan sınır %0,1’dir. Tek ortak ayda bağımsız tutarlılık kontrolü yapılamaz.
+
+## Başka bir endeksle düzeltme
+
+Sanayi maliyetlerini incelerken bir tutarı üretici fiyatlarıyla da karşılaştırabilirsiniz.
+Bu, ayrı bir ekonomik analizdir. Türkiye’de TMS 29 uygulamasında kullanılan TÜFE ile karıştırmayın.
+
+```python
+import pandas as pd
+import tms29
+
+yiufe = pd.Series({"2022-12": 2021.19, "2023-12": 2915.02})
+maliyet = pd.Series({"2022-12": 100.0})
+print(tms29.adjust(maliyet, yiufe, target="2023-12").round(2))  # 144.22
+```
+
+[Örnek aylar](https://github.com/onuryuksel17/tms29/blob/main/tests/data/yiufe_2003.csv) TÜİK Yİ-ÜFE genel endeksinden (2003=100),
+TCMB EVDS `TP.TUFE1YI.T1` serisiyle alındı. [Aralık 2023 bülteninde](https://veriportali.tuik.gov.tr/tr/press/49406)
+yıllık değişim %44,22. Kendi girdileriniz farklı bir ürün sepeti içeriyorsa sonuç şirketinizin maliyet artışından ayrışabilir.
 
 ## TMS 29 mantığı
 
