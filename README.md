@@ -60,7 +60,7 @@ Herhangi bir ay için TÜFE eksikse, hangi ayın eksik olduğunu söyleyen bir `
 ## 2023 hasılatı neden 2024 endeksiyle düzeltilir?
 
 2024 yıl sonu raporundaki 2023 karşılaştırması zaten Aralık 2024 satın alma gücüyle sunulmuşsa
-iki sütunu da aynı aydan taşıyın. Kaynak koddan kurulumda `measured_at` ile dönem etiketleri korunur.
+iki sütunu da aynı aydan taşıyın. 0.2.0 sürümünden itibaren `measured_at` ile dönem etiketleri korunur.
 
 ```python
 import pandas as pd
