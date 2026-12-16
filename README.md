@@ -18,7 +18,7 @@ Python 3.10+ ve pandas 2.0+ gerekir.
 
 ## TCMB’den aylık TÜFE alma
 
-Bu geliştirme dalında `fetch_tufe`, [EVDS3](https://evds3.tcmb.gov.tr/sorular) üzerinden
+`fetch_tufe` (0.4.0 ve sonrası), [EVDS3](https://evds3.tcmb.gov.tr/sorular) üzerinden
 2025=100 bazlı genel endeksi (`TP.TUKFIY2025.GENEL`) alır. Kendi API anahtarınızı
 `EVDS_API_KEY` ortam değişkenine tanımlayın. Deftere veya GitHub’a anahtar yazmayın.
 
