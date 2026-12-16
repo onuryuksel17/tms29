@@ -3,6 +3,29 @@ import pytest
 
 import tms29
 
+
+def test_comparatives_keep_labels_without_historical_cpi():
+    cpi = pd.Series({"2024-12": 2684.55, "2025-12": 3513.87})
+    sales = pd.Series([150.0, 100.0], index=["2024", "2023"], name="sales")
+    expected = sales * (3513.87 / 2684.55)
+    result = tms29.adjust(sales, cpi, target="2025", measured_at="2024")
+    pd.testing.assert_series_equal(result, expected)
+    assert round(result["2023"], 2) == 130.89
+    frame = sales.to_frame().T
+    moved = tms29.adjust(frame, cpi, "2025", axis=1, measured_at="2024Q4")
+    pd.testing.assert_frame_equal(moved, expected.to_frame().T)
+    restored = tms29.adjust(moved, cpi * 100, "2024", axis=1, measured_at="2025")
+    pd.testing.assert_frame_equal(restored, frame)
+
+
+def test_measurement_requires_target_and_source_cpi():
+    cpi = pd.Series({"2025": 3513.87})
+    with pytest.raises(ValueError, match="target"):
+        tms29.factors(cpi, ["2023"], measured_at="2024")
+    with pytest.raises(ValueError, match="2024-12"):
+        tms29.factors(cpi, ["2023"], "2025", measured_at="2024")
+
+
 # Annual TÜFE change announced by TÜİK for December of each year.
 ANNUAL_INFLATION = {2023: 64.77, 2024: 44.38, 2025: 30.89}
 
