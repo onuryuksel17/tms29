@@ -62,8 +62,11 @@ def _monthly_cpi(cpi: pd.Series) -> pd.Series:
 
 
 def factors(
-    cpi: pd.Series, periods: Iterable[Any], target: PeriodLike | None = None,
-    *, measured_at: PeriodLike | None = None,
+    cpi: pd.Series,
+    periods: Iterable[Any],
+    target: PeriodLike | None = None,
+    *,
+    measured_at: PeriodLike | None = None,
 ) -> pd.Series:
     """Restatement coefficients ``cpi[target] / cpi[period]`` for each period.
 
@@ -109,8 +112,12 @@ def factors(
 
 
 def adjust(
-    data: Frame, cpi: pd.Series, target: PeriodLike | None = None, *,
-    axis: Axis = 0, measured_at: PeriodLike | None = None,
+    data: Frame,
+    cpi: pd.Series,
+    target: PeriodLike | None = None,
+    *,
+    axis: Axis = 0,
+    measured_at: PeriodLike | None = None,
 ) -> Frame:
     """Restate a TL Series or DataFrame in the purchasing power of ``target``.
 
