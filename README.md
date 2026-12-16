@@ -102,6 +102,24 @@ Bu işlem kullanıcı arşivini sürdürür. Sonuç resmî seri olarak yayımlan
 Yüzde değişim girmeyin. Endeks kapsamlarının eşleştiğini kontrol edin. Tüm ortak aylardaki
 göreli fark için varsayılan sınır %0,1’dir. Tek ortak ayda bağımsız tutarlılık kontrolü yapılamaz.
 
+## Başka bir endeksle düzeltme
+
+Sanayi maliyetlerini incelerken bir tutarı üretici fiyatlarıyla da karşılaştırabilirsiniz.
+Bu, ayrı bir ekonomik analizdir. Türkiye’de TMS 29 uygulamasında kullanılan TÜFE ile karıştırmayın.
+
+```python
+import pandas as pd
+import tms29
+
+yiufe = pd.Series({"2022-12": 2021.19, "2023-12": 2915.02})
+maliyet = pd.Series({"2022-12": 100.0})
+print(tms29.adjust(maliyet, yiufe, target="2023-12").round(2))  # 144.22
+```
+
+[Örnek aylar](tests/data/yiufe_2003.csv) TÜİK Yİ-ÜFE genel endeksinden (2003=100),
+TCMB EVDS `TP.TUFE1YI.T1` serisiyle alındı. [Aralık 2023 bülteninde](https://veriportali.tuik.gov.tr/tr/press/49406)
+yıllık değişim %44,22. Kendi girdileriniz farklı bir ürün sepeti içeriyorsa sonuç şirketinizin maliyet artışından ayrışabilir.
+
 ## TMS 29 mantığı
 
 **TMS 29 Yüksek Enflasyonlu Ekonomilerde Finansal Raporlama** (IAS 29'un Türkiye karşılığı), fonksiyonel para birimi yüksek enflasyonlu olan şirketlerin finansal tablolarını raporlama dönemi sonundaki **ölçüm biriminin cari değeriyle** sunmasını ister. Kamu Gözetimi Kurumu'nun (KGK) Kasım 2023 duyurusuyla Türkiye'de 31 Aralık 2023 ve sonrasında sona eren dönemlerden itibaren uygulanmaktadır; kullanılacak endeks TÜİK'in TÜFE'sidir.
