@@ -55,9 +55,10 @@ def _monthly_cpi(cpi: pd.Series) -> pd.Series:
     if values.index.has_duplicates:
         dupes = sorted({str(p) for p in values.index[values.index.duplicated()]})
         raise ValueError(f"cpi has more than one value for: {', '.join(dupes)}")
-    if (values <= 0).any():
-        bad = [str(p) for p in values.index[values <= 0]]
-        raise ValueError(f"cpi must be positive; check: {', '.join(bad)}")
+    invalid = ~np.isfinite(values) | (values <= 0)
+    if invalid.any():
+        bad = [str(p) for p in values.index[invalid]]
+        raise ValueError(f"cpi must be positive and finite; check: {', '.join(bad)}")
     return values
 
 
