@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1 (unreleased)
+## 0.3.1 (2026-12-22)
 
 - Reject positive infinity in monthly price indexes instead of returning invalid
   restatement factors ([#18](https://github.com/onuryuksel17/tms29/pull/18)).
