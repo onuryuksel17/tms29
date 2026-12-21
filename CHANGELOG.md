@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 (unreleased)
 
 - Reject positive infinity in monthly price indexes instead of returning invalid
-  restatement factors. Nonmissing index levels must be finite and positive.
-  NaN still represents a missing observation; `factors` and `adjust` report
-  a missing month if a source or target needs it.
+  restatement factors ([#18](https://github.com/onuryuksel17/tms29/pull/18)).
+  Nonmissing levels must be finite and positive: both `+inf` and `-inf` raise
+  `ValueError`. Missing-month behavior is unchanged: an unused `NaN` is allowed;
+  `factors` and `adjust` report a missing month if a source or target needs it.

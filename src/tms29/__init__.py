@@ -3,4 +3,4 @@
 from .core import adjust, chain, factors
 
 __all__ = ["adjust", "chain", "factors"]
-__version__ = "0.3.0"
+__version__ = "0.3.1"
