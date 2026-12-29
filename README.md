@@ -6,7 +6,7 @@
 
 Türk lirası cinsinden finansal serileri (hasılat, kâr, bilanço kalemleri…) TMS 29 mantığıyla **seçilen raporlama döneminin satın alma gücüne** çeken küçük, açık kaynak bir Python paketi. pandas `Series` ve `DataFrame` ile çalışır.
 
-*English summary below.*
+[English README](https://github.com/onuryuksel17/tms29/blob/main/README.en.md) · *English summary below.*
 
 **[ASELSAN örneğini açın](https://github.com/onuryuksel17/tms29/blob/main/docs/examples/aselsan.ipynb)** · 2021–2022 hasılatı nominal olarak %75,19 arttı.
 Yıl sonu TÜFE değerleriyle aynı satın alma gücüne taşındığında artış yaklaşık %6,65 oldu.
