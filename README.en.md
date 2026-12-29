@@ -39,7 +39,7 @@ tms29.adjust(hasilat, tufe, target="2023-12")  # 2023 sonu alım gücüyle
 tms29.factors(tufe, hasilat.index)             # yalnızca düzeltme katsayıları
 ```
 
-Revenue grew each year in nominal terms but fell each year in end-of-2024 lira.
+Revenue grew each year in nominal terms but fell each year in end-of-2024 lira. In `tms29.adjust`, `target` defaults to the latest period in the data.
 
 You can use several period labels:
 
@@ -57,7 +57,7 @@ bilanco = pd.DataFrame({"2023": [800.0], "2024Q4": [950.0]}, index=["ozkaynaklar
 tms29.adjust(bilanco, tufe, axis=1)
 ```
 
-If CPI data is missing, a `ValueError` identifies the missing month.
+If CPI data is missing for any month, a `ValueError` names that month instead of silently producing a wrong result.
 
 ## Why adjust 2023 revenue using the 2024 index?
 
@@ -74,7 +74,7 @@ print(sonuc.round(2))
 assert round(sonuc.loc["Hasılat", "2023"], 2) == 130.89
 ```
 
-In this example, using the 2023 index would give 188.98. `measured_at` applies to the whole table and requires `target`. Process amounts from different reports separately by measurement date. Omit this option for nominal series.
+In this example, using the 2023 index would give 188.98. `measured_at` applies to the whole table and requires `target`. Process amounts from different reports separately by measurement date. Omit this option for nominal series. `tms29.factors` also accepts `measured_at`.
 
 ## How do I join series when the CPI base year changes?
 
@@ -115,7 +115,7 @@ print(tms29.adjust(maliyet, yiufe, target="2023-12").round(2))  # 144.22
 Basic formula:
 
 ```
-düzeltilmiş tutar = nominal tutar × (hedef dönem TÜFE / ilgili dönem TÜFE)
+restated amount = nominal amount × (CPI of target period / CPI of original period)
 ```
 
 For example, 100 TRY in December 2022 equals 100 × 1859.38 / 1128.45 = **164.77 TRY** in December 2023 purchasing power. The factor of 1.6477 corresponds to the 64.77% annual inflation rate TÜİK reported for 2023. The tests verify this against actual data.
@@ -143,22 +143,6 @@ The tests use actual CPI data (2003=100) from December 2021 to January 2026 in [
 ## Contributing
 
 Contributions are welcome. No finance expertise is required. See [CONTRIBUTING.md](https://github.com/onuryuksel17/tms29/blob/main/CONTRIBUTING.md) and [good first issues](https://github.com/onuryuksel17/tms29/labels/good%20first%20issue). If you work with Borsa İstanbul data, our main project [bistpanel](https://github.com/onuryuksel17/bistpanel) also has [starter tasks](https://github.com/onuryuksel17/bistpanel/labels/good%20first%20issue).
-
----
-
-## English summary
-
-For comparatives already stated in a single report's purchasing power, use
-`tms29.adjust(data, cpi, measured_at="2024-12", target="2025-12")` to preserve the original labels.
-The same keyword works with `tms29.factors`. Omit it for nominal observations.
-
-`tms29` restates Turkish lira amounts in the purchasing power of a chosen reporting period, following the logic of TMS 29 / IAS 29 (*Financial Reporting in Hyperinflationary Economies*):
-
-```
-restated = nominal × CPI[target] / CPI[period]
-```
-
-`tms29.adjust(data, cpi, target=None, axis=0)` takes a pandas Series or DataFrame and a monthly CPI Series (TÜFE 2003=100), and returns restated values. `target` defaults to the latest period in the data. Month, date, quarter (`"2024Q2"`) and year (`"2024"`) labels are supported; quarters and years use their last month. `tms29.factors(...)` returns only the coefficients. It is a mechanical restatement tool for analysis, not a full IAS 29 compliance engine. Note that Turkish listed companies have reported IAS 29-restated figures since FY2023, so don't restate those twice. Contributions are welcome; see [CONTRIBUTING.md](https://github.com/onuryuksel17/tms29/blob/main/CONTRIBUTING.md).
 
 ## License
 
